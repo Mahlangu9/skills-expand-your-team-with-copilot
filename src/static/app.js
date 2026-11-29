@@ -12,6 +12,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const searchInput = document.getElementById("activity-search");
   const searchButton = document.getElementById("search-button");
   const categoryFilters = document.querySelectorAll(".category-filter");
+  const difficultyFilters = document.querySelectorAll(".difficulty-filter");
   const dayFilters = document.querySelectorAll(".day-filter");
   const timeFilters = document.querySelectorAll(".time-filter");
 
@@ -37,6 +38,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // State for activities and filters
   let allActivities = {};
   let currentFilter = "all";
+  let currentDifficulty = "any";
   let searchQuery = "";
   let currentDay = "";
   let currentTimeRange = "";
@@ -414,7 +416,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // Clear the activities list
     activitiesList.innerHTML = "";
 
-    // Apply client-side filtering - this handles category filter and search, plus weekend filter
+    // Apply client-side filters and search
     let filteredActivities = {};
 
     Object.entries(allActivities).forEach(([name, details]) => {
@@ -422,6 +424,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
       // Apply category filter
       if (currentFilter !== "all" && activityType !== currentFilter) {
+        return;
+      }
+
+      const difficulty =
+        typeof details.difficulty === "string" ? details.difficulty.trim() : "";
+      if (
+        currentDifficulty !== "any" &&
+        (currentDifficulty === "all"
+          ? difficulty !== ""
+          : difficulty.toLowerCase() !== currentDifficulty)
+      ) {
         return;
       }
 
@@ -571,6 +584,12 @@ document.addEventListener("DOMContentLoaded", () => {
       </div>
     `;
 
+    if (typeof details.difficulty === "string" && details.difficulty.trim()) {
+      const difficulty = document.createElement("p");
+      difficulty.textContent = `Difficulty: ${details.difficulty.trim()}`;
+      activityCard.querySelector("p.tooltip").before(difficulty);
+    }
+
     // Add click handlers for delete buttons
     const deleteButtons = activityCard.querySelectorAll(".delete-participant");
     deleteButtons.forEach((button) => {
@@ -611,6 +630,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
       // Update current filter and display filtered activities
       currentFilter = button.dataset.category;
+      displayFilteredActivities();
+    });
+  });
+
+  difficultyFilters.forEach((button) => {
+    button.addEventListener("click", () => {
+      difficultyFilters.forEach((btn) => {
+        btn.classList.remove("active");
+        btn.setAttribute("aria-pressed", "false");
+      });
+      button.classList.add("active");
+      button.setAttribute("aria-pressed", "true");
+      currentDifficulty = button.dataset.difficulty;
       displayFilteredActivities();
     });
   });
