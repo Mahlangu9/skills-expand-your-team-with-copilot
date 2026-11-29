@@ -37,7 +37,8 @@ document.addEventListener("DOMContentLoaded", () => {
   // State for activities and filters
   let allActivities = {};
   let currentFilter = "all";
-  let searchQuery = "";
+  let searchQuery = new URLSearchParams(window.location.search).get("activity") || "";
+  searchInput.value = searchQuery;
   let currentDay = "";
   let currentTimeRange = "";
 
@@ -570,6 +571,55 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       </div>
     `;
+
+    const shareUrl = new URL(window.location.pathname, window.location.origin);
+    shareUrl.searchParams.set("activity", name);
+    const shareText = `Check out ${name} at Mergington High School!`;
+    const shareSection = document.createElement("div");
+    shareSection.className = "activity-share";
+    shareSection.setAttribute("role", "group");
+    shareSection.setAttribute("aria-label", `Share ${name}`);
+
+    const shareLabel = document.createElement("span");
+    shareLabel.textContent = "Share:";
+    shareSection.appendChild(shareLabel);
+
+    const facebookUrl = new URL("https://www.facebook.com/sharer/sharer.php");
+    facebookUrl.searchParams.set("u", shareUrl.href);
+    const whatsappUrl = new URL("https://wa.me/");
+    whatsappUrl.searchParams.set("text", `${shareText} ${shareUrl.href}`);
+
+    [
+      ["Facebook", facebookUrl],
+      ["WhatsApp", whatsappUrl],
+    ].forEach(([label, url]) => {
+      const link = document.createElement("a");
+      link.href = url.href;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = label;
+      link.setAttribute("aria-label", `Share ${name} on ${label}`);
+      shareSection.appendChild(link);
+    });
+
+    const copyButton = document.createElement("button");
+    copyButton.type = "button";
+    copyButton.textContent = "Copy link";
+    copyButton.setAttribute("aria-label", `Copy link to ${name}`);
+    const shareStatus = document.createElement("span");
+    shareStatus.className = "share-status";
+    shareStatus.setAttribute("role", "status");
+    copyButton.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(shareUrl.href);
+        shareStatus.textContent = "Link copied.";
+      } catch (error) {
+        console.error("Error copying activity link:", error);
+        shareStatus.textContent = "Could not copy link. Use a sharing button instead.";
+      }
+    });
+    shareSection.append(copyButton, shareStatus);
+    activityCard.appendChild(shareSection);
 
     // Add click handlers for delete buttons
     const deleteButtons = activityCard.querySelectorAll(".delete-participant");
