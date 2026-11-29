@@ -190,6 +190,36 @@ section h3 {
   justify-content: center;
 }
 
+.activity-share {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-light);
+}
+
+.activity-share a,
+.activity-share button {
+  background-color: var(--primary);
+  color: var(--primary-text);
+  border-radius: 4px;
+  padding: 5px 8px;
+  font-size: 0.75rem;
+  text-decoration: none;
+}
+
+.activity-share a:hover,
+.activity-share button:hover {
+  background-color: var(--primary-light);
+}
+
+.share-status {
+  flex-basis: 100%;
+  color: var(--text-secondary);
+}
+
 /* Activity Tag */
 .activity-tag {
   position: absolute;
